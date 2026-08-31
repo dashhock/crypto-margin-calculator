@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Margin for Fixed Loss — Quick Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0E1015;
+    --panel: #171A21;
+    --panel-2: #1D212B;
+    --border: #262B36;
+    --text: #EDEEF2;
+    --muted: #868C9B;
+    --muted-2: #565C6B;
+    --accent: #5EEAD4;
+    --accent-dim: #3AA593;
+    --strict: #FBBF6C;
+    --loss: #F87171;
+    --gain: #34D399;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:460px;
+    margin:0 auto;
+    padding:18px 16px 40px;
+  }
+  header{
+    margin-bottom:14px;
+  }
+  header h1{
+    font-size:18px;
+    font-weight:700;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  header p{
+    margin:0;
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  /* Sticky margin result — always visible */
+  .hero{
+    position:sticky;
+    top:12px;
+    z-index:10;
+    background:linear-gradient(180deg, rgba(251,191,108,0.06), var(--panel) 60%);
+    border:1px solid #3A3220;
+    border-radius:12px;
+    padding:18px 20px;
+    margin-bottom:14px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.35);
+  }
+  .hero .tag{
+    display:inline-block;
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--strict);
+    background:rgba(251,191,108,0.12);
+    padding:3px 8px;
+    border-radius:5px;
+    margin-bottom:8px;
+  }
+  .hero .label{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .hero .value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:36px;
+    font-weight:700;
+    color:var(--strict);
+    line-height:1.05;
+    word-break:break-word;
+  }
+  .hero .value .unit{
+    font-size:14px;
+    color:var(--muted);
+    margin-left:4px;
+    font-weight:500;
+  }
+  .flag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:10px;
+    font-size:12px;
+    font-weight:600;
+    padding:5px 10px;
+    border-radius:7px;
+  }
+  .flag.red{
+    color:#FCA5A5;
+    background:rgba(248,113,113,0.12);
+    border:1px solid rgba(248,113,113,0.3);
+  }
+  .flag.green{
+    color:#6EE7B7;
+    background:rgba(52,211,153,0.1);
+    border:1px solid rgba(52,211,153,0.28);
+  }
+  .flag .dot{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+  }
+  .flag.red .dot{ background:#F87171; }
+  .flag.green .dot{ background:#34D399; }
+
+  .hero .sub{
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .hero .sub b{
+    color:var(--text);
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:14px;
+  }
+  .panel h2{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--muted);
+    margin:0 0 14px;
+  }
+  .field{
+    margin-bottom:14px;
+  }
+  .field:last-child{ margin-bottom:0; }
+  .field label{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .field label .unit{
+    color:var(--muted-2);
+    font-size:11.5px;
+  }
+  .field input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:14px 13px;
+    color:var(--text);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:16px;
+    outline:none;
+    transition:border-color .15s ease;
+    -webkit-appearance:none;
+  }
+  .field input:focus{
+    border-color:var(--accent-dim);
+  }
+  .field-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .hint{
+    font-size:11.5px;
+    color:var(--muted-2);
+    margin-top:6px;
+  }
+  .warn-text{
+    font-size:12px;
+    color:var(--loss);
+    margin-top:8px;
+  }
+
+  .result-rows{
+    display:flex;
+    flex-direction:column;
+    gap:11px;
+  }
+  .result-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-size:13px;
+  }
+  .result-row .k{ color:var(--muted); }
+  .result-row .k .mini-label{
+    display:block;
+    font-size:11px;
+    color:var(--muted-2);
+    margin-top:1px;
+  }
+  .result-row .v{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    color:var(--text);
+    text-align:right;
+  }
+  .result-row .v .pct{
+    display:block;
+    font-size:11px;
+    color:var(--muted-2);
+    font-weight:400;
+  }
+  .result-row .v.neg{ color:var(--loss); }
+  .result-row .v.pos{ color:var(--gain); }
+  .result-row.hidden{ display:none; }
+  .result-row.section-split{
+    border-top:1px solid var(--border);
+    padding-top:11px;
+    margin-top:1px;
+  }
+
+  /* Reference panel for price-move-only, de-emphasized, lower down */
+  .ref-panel{
+    background:var(--panel-2);
+    border:1px dashed var(--border);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:14px;
+  }
+  .ref-panel .tag{
+    display:inline-block;
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--accent);
+    background:rgba(94,234,212,0.1);
+    padding:3px 8px;
+    border-radius:5px;
+    margin-bottom:8px;
+  }
+  .ref-panel .label{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .ref-panel .value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:24px;
+    font-weight:700;
+    color:var(--accent);
+    line-height:1.05;
+  }
+  .ref-panel .value .unit{
+    font-size:12.5px;
+    color:var(--muted);
+    margin-left:4px;
+    font-weight:500;
+  }
+  .ref-panel .sub{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .ref-panel .sub b{
+    color:var(--text);
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+  }
+  .ref-panel .note{
+    margin-top:10px;
+    font-size:11.5px;
+    color:var(--muted-2);
+  }
+
+  footer{
+    font-size:11.5px;
+    color:var(--muted-2);
+    text-align:left;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Margin for Fixed Loss</h1>
+    <p>Set entry, stop loss and total loss — get the exact margin to post.</p>
+  </header>
+
+  <div class="hero">
+    <span class="tag">Strict — includes fees</span>
+    <div class="label">Margin required so SL + fees = total loss</div>
+    <div class="value" id="marginStrictOut">₹0</div>
+    <div class="flag" id="feeFlag"><span class="dot"></span><span id="feeFlagText">–</span></div>
+    <div class="sub">
+      <span>Volume <b id="qtyStrictOut">0</b></span>
+      <span>Notional <b id="notionalStrictOut">₹0</b></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Entry, stop loss &amp; target</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Entry price <span class="unit">₹</span></label>
+        <input type="number" id="entry" value="100" step="any" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Stop loss <span class="unit">₹</span></label>
+        <input type="number" id="stop" value="99.5" step="any" inputmode="decimal">
+      </div>
+    </div>
+    <div class="field">
+      <label>Take profit <span class="unit">₹ · optional</span></label>
+      <input type="number" id="target" value="" step="any" inputmode="decimal" placeholder="leave blank to skip">
+    </div>
+    <div id="sideWarning" class="warn-text" style="display:none;"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Risk &amp; account</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Total loss <span class="unit">₹</span></label>
+        <input type="number" id="risk" value="100" step="any" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Leverage <span class="unit">×</span></label>
+        <input type="number" id="leverage" value="10" step="any" inputmode="decimal">
+      </div>
+    </div>
+    <div class="field">
+      <label>Taker fee, per side <span class="unit">% · avg across exchanges</span></label>
+      <input type="number" id="fee" value="0.05" step="any" inputmode="decimal">
+      <div class="hint">Charged once on entry and once on exit. Only affects the strict margin above — the price-move-only figure further down ignores it entirely.</div>
+    </div>
+    <div class="field">
+      <label>Flag fees above <span class="unit">% of total loss</span></label>
+      <input type="number" id="flagThreshold" value="30" step="any" inputmode="decimal">
+      <div class="hint">If fees eat more than this share of your total loss, the margin card above shows a red flag instead of green.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Breakdown</h2>
+    <div class="result-rows">
+      <div class="result-row">
+        <span class="k">Fees, entry + exit <span class="mini-label">(strict case)</span></span>
+        <span class="v" id="feeOut">₹0<span class="pct" id="feePctOut"></span></span>
+      </div>
+      <div class="result-row">
+        <span class="k">SL only <span class="mini-label">(price move, no fees)</span></span>
+        <span class="v" id="slOnlyOut">₹0<span class="pct" id="slOnlyPctOut"></span></span>
+      </div>
+      <div class="result-row hidden section-split" id="gainRow">
+        <span class="k">Gain at take profit <span class="mini-label">(strict volume)</span></span>
+        <span class="v pos" id="gainOut">₹0</span>
+      </div>
+      <div class="result-row hidden" id="rrRow">
+        <span class="k">Reward : Risk</span>
+        <span class="v" id="rrOut">–</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ref-panel">
+    <span class="tag">Price-move only · reference</span>
+    <div class="label">Margin if SL alone (no fees) = total loss</div>
+    <div class="value" id="marginPlainOut">₹0</div>
+    <div class="sub">
+      <span>Volume <b id="qtyPlainOut">0</b></span>
+      <span>Notional <b id="notionalPlainOut">₹0</b></span>
+    </div>
+    <div class="note">This is the looser number most calculators give. It ignores fees entirely, so your real loss ends up higher than shown. Use the strict card above for actual sizing.</div>
+  </div>
+
+  <footer>
+    Strict = margin sized so your loss at SL, including entry/exit fees, equals the total loss you set. Not financial advice — actual fees, slippage and funding vary by exchange.
+  </footer>
+
+</div>
+
+<script>
+  const el = id => document.getElementById(id);
+  function setText(id, text){
+    const node = el(id);
+    if(node) node.textContent = text;
+  }
+  function setClass(id, className){
+    const node = el(id);
+    if(node) node.className = className;
+  }
+
+  const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+
+  function fmtMoney(n){
+    if(!isFinite(n)) return '₹0';
+    const sign = n < 0 ? '−' : '';
+    return sign + '₹' + inr.format(Math.abs(n));
+  }
+  function fmtQty(n){
+    if(!isFinite(n) || n===0) return '0';
+    if(n < 1) return n.toFixed(6).replace(/0+$/,'').replace(/\.$/,'');
+    if(n < 1000) return n.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+    return n.toLocaleString('en-IN',{maximumFractionDigits:2});
+  }
+
+  function getVal(id){
+    const node = el(id);
+    return node ? node.value : '';
+  }
+
+  function calculate(){
+    const entry = parseFloat(getVal('entry')) || 0;
+    const stop = parseFloat(getVal('stop')) || 0;
+    const target = parseFloat(getVal('target'));
+    const totalLoss = parseFloat(getVal('risk')) || 0;
+    const leverage = parseFloat(getVal('leverage')) || 1;
+    const feePct = (parseFloat(getVal('fee')) || 0) / 100;
+    const flagThreshold = parseFloat(getVal('flagThreshold'));
+
+    const warnEl = el('sideWarning');
+    if(warnEl){
+      warnEl.style.display = 'none';
+      if(entry > 0 && stop > 0 && entry === stop){
+        warnEl.textContent = 'Entry and stop loss can\'t be the same price.';
+        warnEl.style.display = 'block';
+      }
+    }
+
+    const priceRisk = Math.abs(entry - stop);
+
+    // Strict case: SL move + entry/exit fees = total loss
+    const feePerUnit = (entry + stop) * feePct;
+    const riskPerUnitStrict = priceRisk + feePerUnit;
+    let qtyStrict = 0;
+    if(riskPerUnitStrict > 0 && totalLoss > 0){
+      qtyStrict = totalLoss / riskPerUnitStrict;
+    }
+    const notionalStrict = qtyStrict * entry;
+    const marginStrict = leverage > 0 ? notionalStrict / leverage : notionalStrict;
+    const feeCost = qtyStrict * (entry + stop) * feePct;
+    const slOnlyCost = qtyStrict * priceRisk;
+
+    // Plain case: SL move alone = total loss, fees ignored (reference only)
+    let qtyPlain = 0;
+    if(priceRisk > 0 && totalLoss > 0){
+      qtyPlain = totalLoss / priceRisk;
+    }
+    const notionalPlain = qtyPlain * entry;
+    const marginPlain = leverage > 0 ? notionalPlain / leverage : notionalPlain;
+
+    setText('marginStrictOut', fmtMoney(marginStrict));
+    setText('qtyStrictOut', fmtQty(qtyStrict));
+    setText('notionalStrictOut', fmtMoney(notionalStrict));
+
+    setText('marginPlainOut', fmtMoney(marginPlain));
+    setText('qtyPlainOut', fmtQty(qtyPlain));
+    setText('notionalPlainOut', fmtMoney(notionalPlain));
+
+    setText('feeOut', fmtMoney(feeCost));
+    setText('slOnlyOut', fmtMoney(slOnlyCost));
+
+    const feePctOfLoss = totalLoss > 0 ? (feeCost / totalLoss) * 100 : 0;
+    const slOnlyPctOfLoss = totalLoss > 0 ? (slOnlyCost / totalLoss) * 100 : 0;
+    setText('feePctOut', totalLoss > 0 ? feePctOfLoss.toFixed(1) + '% of total loss' : '');
+    setText('slOnlyPctOut', totalLoss > 0 ? slOnlyPctOfLoss.toFixed(1) + '% of total loss' : '');
+
+    // Fee flag
+    if(totalLoss > 0 && !isNaN(flagThreshold)){
+      if(feePctOfLoss > flagThreshold){
+        setClass('feeFlag', 'flag red');
+        setText('feeFlagText', 'Fees are ' + feePctOfLoss.toFixed(1) + '% of total loss — above your ' + flagThreshold + '% flag');
+      } else {
+        setClass('feeFlag', 'flag green');
+        setText('feeFlagText', 'Fees are ' + feePctOfLoss.toFixed(1) + '% of total loss — within your ' + flagThreshold + '% flag');
+      }
+    } else {
+      setClass('feeFlag', 'flag green');
+      setText('feeFlagText', '–');
+    }
+
+    const gainRow = el('gainRow');
+    const rrRow = el('rrRow');
+    if(!isNaN(target) && target > 0 && entry > 0){
+      const rewardPerUnit = Math.abs(target - entry);
+      const exitFeeAtTarget = qtyStrict * (entry + target) * feePct;
+      const gain = qtyStrict * rewardPerUnit - exitFeeAtTarget;
+      setText('gainOut', fmtMoney(gain));
+      const rr = totalLoss > 0 ? gain / totalLoss : 0;
+      setText('rrOut', rr > 0 ? '1 : ' + rr.toFixed(2) : '–');
+      if(gainRow) gainRow.classList.remove('hidden');
+      if(rrRow) rrRow.classList.remove('hidden');
+    } else {
+      if(gainRow) gainRow.classList.add('hidden');
+      if(rrRow) rrRow.classList.add('hidden');
+    }
+  }
+
+  function safeCalculate(){
+    try{
+      calculate();
+    } catch(err){
+      console.warn('Position size calculator: recalculation skipped —', err.message);
+    }
+  }
+
+  function init(){
+    const ids = ['entry','stop','target','risk','leverage','fee','flagThreshold'];
+    ids.forEach(id => {
+      const node = el(id);
+      if(node) node.addEventListener('input', safeCalculate);
+    });
+    safeCalculate();
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+</body>
+</html>
